@@ -1,0 +1,47 @@
+#include <TELEOP.h>   
+#include <PRIZM.h>    
+
+PRIZM prizm;          
+PS4 ps4;              
+int PowerM1;          
+int PowerM2; 
+int Servo1Open = 50;      
+int Servo1Closed = 150;         
+
+void setup() {
+
+  prizm.PrizmBegin();            
+  ps4.setDeadZone (LEFT,10);     
+  ps4.setDeadZone(RIGHT,10);     
+  Serial.begin(115200);
+  prizm.setMotorInvert(1,1);
+  ps4.setDeadZone(LEFT, 5);           
+  ps4.setDeadZone(RIGHT,5);  
+  
+}
+
+void loop() {
+
+  ps4.getPS4();                                 
+
+  if(ps4.Connected){                            
+      PowerM1 = ps4.Motor(LY);                  
+      PowerM2 = ps4.Motor(RY);                  
+      prizm.setMotorPowers(PowerM1, PowerM2);   
+      Serial.println(PowerM1);
+      if(ps4.Button(L2))    {
+                        
+        prizm.setServoPosition(1, Servo1Closed);
+    }
+    if(ps4.Button(R2))    {
+                        
+        prizm.setServoPosition(1, Servo1Open);
+    }
+      
+  }
+  else{                                         
+      prizm.setMotorPowers(0,0);
+  }
+
+  
+}
